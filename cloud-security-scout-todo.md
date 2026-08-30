@@ -19,26 +19,26 @@
 -   [x] Create a Python virtual environment
 -   [x] Install `boto3`
 -   [x] Create `requirements.txt`
--   [ ] Create Git repository
--   [ ] Create GitHub repository
--   [ ] Add `.gitignore` so credentials/secrets **never get committed**
+-   [x] Create Git repository
+-   [x] Create GitHub repository
+-   [x] Add `.gitignore` so credentials/secrets **never get committed**
 
 ## Phase 3 --- Build the basic scanner
 
--   [ ] Connect Python to AWS using Boto3
--   [ ] Retrieve/list S3 buckets
--   [ ] Retrieve EC2 security groups
+-   [x] Connect Python to AWS using Boto3
+-   [x] Retrieve/list S3 buckets
+-   [x] Retrieve EC2 security groups
 -   [ ] Retrieve RDS databases
 -   [ ] Turn each security check into its own function
 
 ## Phase 4 --- Actual security checks
 
--   [ ] Detect publicly accessible S3 buckets
--   [ ] Detect security groups exposing sensitive ports to the internet
+-   [x] Detect publicly accessible S3 buckets
+-   [x] Detect security groups exposing sensitive ports to the internet
 -   [ ] Detect RDS databases without encryption at rest
--   [ ] Assign findings a severity, such as `CRITICAL`, `HIGH`,
+-   [x] Assign findings a severity, such as `CRITICAL`, `HIGH`,
     `MEDIUM`, etc.
--   [ ] Produce a readable scan report
+-   [x] Produce a readable scan report
 
 At this point, you have a functioning **Cloud Security Scout**.
 

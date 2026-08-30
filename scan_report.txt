@@ -1,0 +1,6 @@
+Severity: CRITICAL | Bucket security-auditor-public-aidan has a public bucket policy. Please review the bucket policy settings.
+Severity: CRITICAL | Bucket security-auditor-public-acl-aidan has public access through ACLs. Please review the bucket ACL settings.
+Severity: CRITICAL | Bucket security-auditor-public-acl-aidan has public access through ACLs. Please review the bucket ACL settings.
+Severity: MEDIUM | Bucket security-auditor-no-versioning-aidan does not have versioning enabled. Please review the bucket versioning settings.
+Severity: HIGH | Security group security-auditor-open-rdp allows unrestricted access to ports other than 80 and 443. Please review the security group setttings.
+Severity: HIGH | Security group security-auditor-open-ssh allows unrestricted access to ports other than 80 and 443. Please review the security group setttings.

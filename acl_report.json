@@ -1,0 +1,42 @@
+{
+    "ResponseMetadata": {
+        "RequestId": "YJB7XPTF6G6CKN2J",
+        "HostId": "8uM68obuC4kV0yTPzN8LJK5tCRkuOrydNjoUGRVTgDJcBY4r1g+LgnJ3qocbmhdzzFPo7s0FDtitirDm+xF2Qe1CzSUrXA/0",
+        "HTTPStatusCode": 200,
+        "HTTPHeaders": {
+            "x-amz-id-2": "8uM68obuC4kV0yTPzN8LJK5tCRkuOrydNjoUGRVTgDJcBY4r1g+LgnJ3qocbmhdzzFPo7s0FDtitirDm+xF2Qe1CzSUrXA/0",
+            "x-amz-request-id": "YJB7XPTF6G6CKN2J",
+            "date": "Sun, 30 Aug 2026 21:49:45 GMT",
+            "content-type": "application/xml",
+            "transfer-encoding": "chunked",
+            "server": "AmazonS3"
+        },
+        "RetryAttempts": 0
+    },
+    "Owner": {
+        "ID": "e97535cb5bad28cc0d577a81d0fffe46d9038a778bf21467df6b26499e967b2c"
+    },
+    "Grants": [
+        {
+            "Grantee": {
+                "ID": "e97535cb5bad28cc0d577a81d0fffe46d9038a778bf21467df6b26499e967b2c",
+                "Type": "CanonicalUser"
+            },
+            "Permission": "FULL_CONTROL"
+        },
+        {
+            "Grantee": {
+                "Type": "Group",
+                "URI": "http://acs.amazonaws.com/groups/global/AllUsers"
+            },
+            "Permission": "READ"
+        },
+        {
+            "Grantee": {
+                "Type": "Group",
+                "URI": "http://acs.amazonaws.com/groups/global/AllUsers"
+            },
+            "Permission": "READ_ACP"
+        }
+    ]
+}
