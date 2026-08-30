@@ -1,0 +1,21 @@
+{
+    "ResponseMetadata": {
+        "RequestId": "FJT5Y5NB3D0C8GAW",
+        "HostId": "vbMVTTxLTgbeQd/6Bc31IDktSglka42jq9Wyd9du9WNTnm4f/S7TlE2YB25bVsusgbFxg8TdmgmLR4IjNomQzoltAJ8SdJ84",
+        "HTTPStatusCode": 200,
+        "HTTPHeaders": {
+            "x-amz-id-2": "vbMVTTxLTgbeQd/6Bc31IDktSglka42jq9Wyd9du9WNTnm4f/S7TlE2YB25bVsusgbFxg8TdmgmLR4IjNomQzoltAJ8SdJ84",
+            "x-amz-request-id": "FJT5Y5NB3D0C8GAW",
+            "date": "Sun, 30 Aug 2026 16:40:21 GMT",
+            "transfer-encoding": "chunked",
+            "server": "AmazonS3"
+        },
+        "RetryAttempts": 0
+    },
+    "PublicAccessBlockConfiguration": {
+        "BlockPublicAcls": true,
+        "IgnorePublicAcls": true,
+        "BlockPublicPolicy": true,
+        "RestrictPublicBuckets": true
+    }
+}

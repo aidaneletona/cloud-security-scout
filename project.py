@@ -1,16 +1,35 @@
 import boto3
 from botocore.exceptions import ClientError 
-from pprint import pprint
 import json
+
 # Retrieve the list of existing buckets
 s3 = boto3.client('s3')
 response = s3.list_buckets()
-# Output the bucket names
-print('Existing buckets:')
-for bucket in response['Buckets']:
-    print(f'  {bucket["Name"]}')
-
-
+# Check if any bucket has a public bucket policy or public access
+for i in response['Buckets']:
+    try:
+        policy_status_result = s3.get_bucket_policy_status(Bucket=i['Name'])
+        if policy_status_result['PolicyStatus']['IsPublic']:
+            print(f"Severity: CRITICAL | Bucket {i['Name']} has a public bucket policy. Please review the bucket policy settings.")
+    except ClientError as e:
+        print(f'No bucket policy found for bucket {i["Name"]}')
+# Check if any bucket has public access through ACLs
+    for i in response['Buckets']:
+        acl_result = s3.get_bucket_acl(Bucket=i['Name'])
+        if acl_result['Grants'][0]['Grantee']['Type'] == 'AllUsers':
+            print(f"Severity: CRITICAL | Bucket {i['Name']} has public access. Please review the bucket ACL settings.")
+# Check if any bucket has public access through public access block settings
+for i in response['Buckets']:
+    public_access_block_result = s3.get_public_access_block(Bucket=i['Name'])
+    for j in public_access_block_result["PublicAccessBlockConfiguration"]:
+        if j == False:
+            print(f"Severity: MEDIUM |{j} is set to False for bucket {i['Name']}. Please review the public access block settings.")
+# Check if any bucket has versioning enabled
+for i in response['Buckets']:
+    versioning_result = s3.get_bucket_versioning(Bucket=i['Name'])
+    if 'Status' not in versioning_result or versioning_result['Status'] == 'Suspended':
+        print(f"Severity: MEDIUM | Bucket {i['Name']} does not have versioning enabled. Please review the bucket versioning settings.")
+            
 # Retrieve the list of existing security groups
 ec2 = boto3.client('ec2')
 response = ec2.describe_security_groups()
@@ -20,14 +39,5 @@ IpPermissions = response['SecurityGroups'][0]['IpPermissions']
 for i in response['SecurityGroups']:
     if 'FromPort' in i['IpPermissions'][0]:
         if i['IpPermissions'][0]['FromPort'] not in [80, 443] and i['IpPermissions'][0]['IpRanges'][0]['CidrIp'] == '0.0.0.0/0':
-            print(f'Security group {i["GroupName"]} allows unrestricted access to ports other than 80 and 443. Please review the security group setttings.')
-'''
-try:
-    print('Existing security groups:')
-    for sg in response['SecurityGroups']:
-        pprint(f'  {sg["GroupName"]}')
-except ClientError as e:
-    print(e)
+            print(f"Severity: HIGH | Security group {i['GroupName']} allows unrestricted access to ports other than 80 and 443. Please review the security group setttings.")
 
-    if response[s][]
-'''

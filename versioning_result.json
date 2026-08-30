@@ -1,0 +1,16 @@
+{
+    "ResponseMetadata": {
+        "RequestId": "2B0MSK6K7RH20YWK",
+        "HostId": "KqsyOihZ9l4+GHZjhFgwPpMdfmbT5WV5oZGG1a5vFiBISb9bJJ8AYV6Qxw/FDlrrKWb8wA979jZmBRVkzfKW2qFlJCOgzEbw",
+        "HTTPStatusCode": 200,
+        "HTTPHeaders": {
+            "x-amz-id-2": "KqsyOihZ9l4+GHZjhFgwPpMdfmbT5WV5oZGG1a5vFiBISb9bJJ8AYV6Qxw/FDlrrKWb8wA979jZmBRVkzfKW2qFlJCOgzEbw",
+            "x-amz-request-id": "2B0MSK6K7RH20YWK",
+            "date": "Sun, 30 Aug 2026 19:40:07 GMT",
+            "transfer-encoding": "chunked",
+            "server": "AmazonS3"
+        },
+        "RetryAttempts": 0
+    },
+    "Status": "Enabled"
+}

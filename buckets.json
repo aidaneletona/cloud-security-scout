@@ -1,0 +1,41 @@
+{
+    "ResponseMetadata": {
+        "RequestId": "VFAVPDKPDKDYDERE",
+        "HostId": "2qiNxYJOzFmnPByT81KTDxIektFOoPy8AqWOzSnxWzL6JKqVd5tMBn1hGEjrpL9OzHULFS+k9lI=",
+        "HTTPStatusCode": 200,
+        "HTTPHeaders": {
+            "x-amz-id-2": "2qiNxYJOzFmnPByT81KTDxIektFOoPy8AqWOzSnxWzL6JKqVd5tMBn1hGEjrpL9OzHULFS+k9lI=",
+            "x-amz-request-id": "VFAVPDKPDKDYDERE",
+            "date": "Sat, 29 Aug 2026 22:08:28 GMT",
+            "content-type": "application/xml",
+            "transfer-encoding": "chunked",
+            "server": "AmazonS3"
+        },
+        "RetryAttempts": 0
+    },
+    "Buckets": [
+        {
+            "Name": "security-auditor-logs-aidan",
+            "CreationDate": "2026-08-28 16:37:49+00:00",
+            "BucketArn": "arn:aws:s3:::security-auditor-logs-aidan"
+        },
+        {
+            "Name": "security-auditor-no-versioning-aidan",
+            "CreationDate": "2026-08-28 16:37:49+00:00",
+            "BucketArn": "arn:aws:s3:::security-auditor-no-versioning-aidan"
+        },
+        {
+            "Name": "security-auditor-public-aidan",
+            "CreationDate": "2026-08-28 16:38:18+00:00",
+            "BucketArn": "arn:aws:s3:::security-auditor-public-aidan"
+        },
+        {
+            "Name": "security-auditor-secure-aidan",
+            "CreationDate": "2026-08-28 16:38:45+00:00",
+            "BucketArn": "arn:aws:s3:::security-auditor-secure-aidan"
+        }
+    ],
+    "Owner": {
+        "ID": "e97535cb5bad28cc0d577a81d0fffe46d9038a778bf21467df6b26499e967b2c"
+    }
+}

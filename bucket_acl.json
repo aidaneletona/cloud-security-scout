@@ -1,0 +1,28 @@
+{
+    "ResponseMetadata": {
+        "RequestId": "FJTD1T6KPENAX2XG",
+        "HostId": "AluIAV6iOcB35tYJoBIq4MNP574VI/ols7ay9uJZJcOhYHQG74ORFKmMXOXXB7kTvTLe1gdhK8nrwuzUtaO5E1pQvIBRQuFi",
+        "HTTPStatusCode": 200,
+        "HTTPHeaders": {
+            "x-amz-id-2": "AluIAV6iOcB35tYJoBIq4MNP574VI/ols7ay9uJZJcOhYHQG74ORFKmMXOXXB7kTvTLe1gdhK8nrwuzUtaO5E1pQvIBRQuFi",
+            "x-amz-request-id": "FJTD1T6KPENAX2XG",
+            "date": "Sun, 30 Aug 2026 16:40:21 GMT",
+            "content-type": "application/xml",
+            "transfer-encoding": "chunked",
+            "server": "AmazonS3"
+        },
+        "RetryAttempts": 0
+    },
+    "Owner": {
+        "ID": "e97535cb5bad28cc0d577a81d0fffe46d9038a778bf21467df6b26499e967b2c"
+    },
+    "Grants": [
+        {
+            "Grantee": {
+                "ID": "e97535cb5bad28cc0d577a81d0fffe46d9038a778bf21467df6b26499e967b2c",
+                "Type": "CanonicalUser"
+            },
+            "Permission": "FULL_CONTROL"
+        }
+    ]
+}
