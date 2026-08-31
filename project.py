@@ -107,3 +107,5 @@ def produce_scan_report(report):
                 f.write(line + "\n")
     else:
         raise TypeError("Invalid input type for report. Expected a list.")
+if __name__ == "__main__":
+    main()
