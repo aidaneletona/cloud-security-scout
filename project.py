@@ -33,7 +33,7 @@ def check_bucket_policy(report, response):
                         message = f"Severity: CRITICAL | Bucket {i['Name']} has a public bucket policy. Please review the bucket policy settings."
                         report.append(message)
                 except ClientError as e:
-                    print(f'No bucket policy found for bucket {i["Name"]}')
+                    pass
     else: 
         raise TypeError("Invalid input types for report or response. Expected a list and a dictionary respectively.")
 # Check if any bucket has public access through ACLs
@@ -49,7 +49,7 @@ def check_bucket_acl(report, response):
                                 message = f"Severity: CRITICAL | Bucket {i['Name']} has public access through ACLs. Please review the bucket ACL settings."
                                 report.append(message)
                 except ClientError as e:
-                    print(f'No bucket ACL found for bucket {i["Name"]}')
+                    pass
     else:
         raise TypeError("Invalid input types for report or response. Expected a list and a dictionary respectively.")
 # Check if any bucket has public access through public access block settings
@@ -64,7 +64,7 @@ def check_public_access_block(report, response):
                             message = f"Severity: MEDIUM |{j} is set to False for bucket {i['Name']}. Please review the public access block settings."
                             report.append(message)
                 except ClientError as e:
-                    print(f'No public access block settings found for bucket {i["Name"]}')
+                    pass
     else:
         raise TypeError("Invalid input types for report or response. Expected a list and a dictionary respectively.")
 # Check if any bucket has versioning not enabled
@@ -78,7 +78,7 @@ def check_bucket_versioning(report, response):
                         message = f"Severity: MEDIUM | Bucket {i['Name']} does not have versioning enabled. Please review the bucket versioning settings."
                         report.append(message)
                 except ClientError as e:
-                    print(f'No versioning settings found for bucket {i["Name"]}')
+                    pass
     else:
         raise TypeError("Invalid input types for report or response. Expected a list and a dictionary respectively.")
 
