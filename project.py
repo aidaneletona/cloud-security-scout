@@ -1,6 +1,5 @@
 import boto3
 from botocore.exceptions import ClientError 
-import json
 # Initialize a boto3 client for S3
 s3 = boto3.client('s3')
 # Initialize a boto3 client for EC2
@@ -20,8 +19,8 @@ def main():
     ec2_response = ec2.describe_security_groups()
     # call function to check for security group settings
     check_security_group(report, ec2_response)
-    # Generate the scan report
-    produce_scan_report(report)
+    # return the report
+    return report
 
 # Check if any bucket has a public bucket policy or public access
 def check_bucket_policy(report, response):
@@ -84,7 +83,6 @@ def check_bucket_versioning(report, response):
         raise TypeError("Invalid input types for report or response. Expected a list and a dictionary respectively.")
 
 # Detect if the security group allows unrestricted access to ports other than 80 and 443
-##THIS NEEDS FIXING##
 def check_security_group(report, response):
     if isinstance(report, list) and isinstance(response, dict):
         if 'SecurityGroups' in response:
@@ -99,13 +97,5 @@ def check_security_group(report, response):
                                         report.append(message)
     else:
         raise TypeError("Invalid input types for report or response. Expected a list and a dictionary respectively.")
-# Produce a readable scan report
-def produce_scan_report(report):
-    if isinstance(report, list):
-        with open("scan_report.txt", "w") as f:
-            for line in report:
-                f.write(line + "\n")
-    else:
-        raise TypeError("Invalid input type for report. Expected a list.")
 if __name__ == "__main__":
     main()
