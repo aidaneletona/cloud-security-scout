@@ -1,15 +1,28 @@
 import boto3
 from botocore.exceptions import ClientError 
+import json
+from datetime import datetime, timezone
 # Initialize a boto3 client for S3
 s3 = boto3.client('s3')
+
 # Initialize a boto3 client for EC2
 ec2 = boto3.client('ec2')
+
 # Initialize a boto3 client for IAM
 iam = boto3.client('iam')
+
+# Initialize a boto3 client for CloudTrail
+cloudtrail = boto3.client('cloudtrail')
+
+
+print(ec2.meta.region_name)
+
+
 
 def main():
     #Initialize a list to store the scan report
     report = []
+
     # Retrieve the list of existing buckets
     s3_response = s3.list_buckets()
 
@@ -29,11 +42,32 @@ def main():
     # Call function to check for IAM user MFA settings
     check_iam_mfa(report, iam_response)
 
-    # return the report
-    return report
+    # Retrieve the list of existing EBS volumes
+    volumes_response = ec2.describe_volumes()
+    # Call function to check for unencrypted EBS volumes
+    check_unencrypted_volumes(report, volumes_response)
 
-# Check if any bucket has a public bucket policy or public access
- def check_bucket_policy_status(report, response):
+    # Retrieve the list of existing EBS snapshots
+    snapshot_response = ec2.describe_snapshots(OwnerIds=['self'])
+    # Call function to check for public EBS snapshots
+    check_public_snapshots(report, snapshot_response)
+
+    # Retrieve the list of existing IAM users 
+    iam_response = iam.list_users()
+    # Call function to check for old IAM access keys
+    check_old_iam_keys(report, iam_response)
+
+    # Retrieve the list of existing CloudTrail trails
+    cloudtrail_response = cloudtrail.describe_trails()
+
+    # Call function to check if CloudTrail is enabled and logging
+    check_cloudtrail_enabled(report, cloudtrail_response)
+
+    return report 
+    
+
+# Check if any bucket has a public bucket policy or public access  
+def check_bucket_policy_status(report, response):
 
     try:
         for i in response['Buckets']:
@@ -48,7 +82,7 @@ def main():
                     report.append(message)
 
             except ClientError as e:
-                pass
+                print(f"AWS error checking bucket {i['Name']}: {e}")
 
     except AttributeError:
         raise TypeError("Invalid report. Expected a list.")
@@ -58,7 +92,6 @@ def main():
 
 # Check if any bucket has public access through ACLs
 def check_bucket_acl(report, response):
-   def check_bucket_acl(report, response):
 
     try:
         for i in response['Buckets']:
@@ -75,9 +108,8 @@ def check_bucket_acl(report, response):
                             message = f"Severity: CRITICAL | Bucket {i['Name']} has public access through ACLs. Please review the bucket ACL settings."
 
                             report.append(message)
-
             except ClientError as e:
-                pass
+                print(f"AWS error checking bucket {i['Name']}: {e}")
 
     except AttributeError:
         raise TypeError("Invalid report. Expected a list.")
@@ -103,7 +135,7 @@ def check_public_access_block(report, response):
                         report.append(message)
 
             except ClientError as e:
-                pass
+              print(f"AWS error checking bucket {i['Name']}: {e}")
 
     except AttributeError:
         raise TypeError("Invalid report. Expected a list.")
@@ -117,23 +149,24 @@ def check_bucket_versioning(report, response):
     try:
         for bucket in response["Buckets"]:
 
-            versioning_result = s3.get_bucket_versioning(Bucket=bucket["Name"])
+            try:
 
-            # Status can be missing when versioning was never enabled
-            if versioning_result.get("Status") != "Enabled":
+                versioning_result = s3.get_bucket_versioning(Bucket=bucket["Name"])
 
-                message = f"Severity: MEDIUM | Bucket {bucket['Name']} does not have versioning enabled. Please review the bucket versioning settings."
+                # Status can be missing when versioning was never enabled
+                if versioning_result.get("Status") != "Enabled":
 
-                report.append(message)
+                    message = f"Severity: MEDIUM | Bucket {bucket['Name']} does not have versioning enabled. Please review the bucket versioning settings."
+
+                    report.append(message)
+            except ClientError as e:
+                print(f"AWS error checking bucket {bucket['Name']}: {e}")
 
     except AttributeError:
         raise TypeError("Invalid report. Expected a list.")
 
     except (KeyError, TypeError):
         raise TypeError("Invalid bucket response.")
-
-    except ClientError:
-        pass
 
 # Detect if the security group allows unrestricted access to ports other than 80 and 443
 def check_security_group(report, response):
@@ -166,20 +199,100 @@ def check_iam_mfa(report, response):
     try:
         for user in response['Users']:
 
-            mfa_devices = iam.list_mfa_devices(UserName=user["UserName"])["MFADevices"]
+            try:
 
-            if len(mfa_devices) == 0:
+                mfa_devices = iam.list_mfa_devices(UserName=user["UserName"])["MFADevices"]
 
-                report.append(f"HIGH: IAM user {user['UserName']} does not have MFA enabled.")
+                if len(mfa_devices) == 0:
+
+                    report.append(f"HIGH: IAM user {user['UserName']} does not have MFA enabled.")
+            except ClientError as e:
+                print(f"AWS error checking IAM user {user['UserName']}: {e}")
 
     except AttributeError:
         raise TypeError("Invalid report. Expected a list.")
 
     except (KeyError, TypeError):
         raise TypeError("Invalid users response.")
-        
-    except ClientError as e:
-        print(f"AWS error: {e}")
+
+def check_unencrypted_volumes(report, response):
+    try:
+        for volume in response['Volumes']:
+            if not volume['Encrypted']:
+                report.append(f"HIGH: EBS volume {volume['VolumeId']} is unencrypted.")
+
+    except AttributeError:
+        raise TypeError("Invalid report. Expected a list.")
+
+    except (KeyError, TypeError):
+        raise TypeError("Invalid volumes response.")
+
+#Public EPS Snapshots
+def check_public_snapshots(report, response):
+    try:
+
+        for snapshot in response['Snapshots']:
+
+            snapshot_attribute = ec2.describe_snapshot_attribute(SnapshotId=snapshot['SnapshotId'], Attribute='createVolumePermission')
+
+            if any(permission.get('Group') == 'all' for permission in snapshot_attribute['CreateVolumePermissions']):
+
+                report.append(f"HIGH: Snapshot {snapshot['SnapshotId']} is public.")
+
+    except AttributeError:
+        raise TypeError("Invalid report. Expected a list.")
+
+    except (KeyError, TypeError):
+        raise TypeError("Invalid snapshot response.")
+
+# Check for old IAM access keys
+def check_old_iam_keys(report, response):
+    try:
+
+        for user in response['Users']:
+
+            access_keys = iam.list_access_keys(UserName=user['UserName'])['AccessKeyMetadata']
+
+            for key in access_keys:
+
+                if (datetime.now(timezone.utc) - key['CreateDate']).days > 90:
+
+                    report.append(f"HIGH: IAM user {user['UserName']} has an old access key {key['AccessKeyId']}.")
+
+
+    except AttributeError:
+        raise TypeError("Invalid report. Expected a list.")
+
+    except (KeyError, TypeError):
+        raise TypeError("Invalid users response.")
+
+# Check if CloudTrail is enabled and logging
+def check_cloudtrail_enabled(report, response):
+    try:
+
+        for trail in response['trailList']:
+
+            status = cloudtrail.get_trail_status(Name=trail['Name'])
+
+            if not status['IsLogging']:
+
+                report.append(f"HIGH: CloudTrail {trail['Name']} is not logging.")
+
+    except AttributeError:
+        raise TypeError("Invalid report. Expected a list.")
+
+    except (KeyError, TypeError):
+        raise TypeError("Invalid CloudTrail response.")
+
+'''
+
+def 
+
+def
+
+def
+'''
+ 
 
 if __name__ == "__main__":
     main()

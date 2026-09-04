@@ -1,0 +1,22 @@
+{
+    "SnapshotId": "snap-031e137e1bc380263",
+    "CreateVolumePermissions": [
+        {
+            "Group": "all"
+        }
+    ],
+    "ResponseMetadata": {
+        "RequestId": "0920e322-95b4-4953-9163-5ae3bb569d7a",
+        "HTTPStatusCode": 200,
+        "HTTPHeaders": {
+            "x-amzn-requestid": "0920e322-95b4-4953-9163-5ae3bb569d7a",
+            "cache-control": "no-cache, no-store",
+            "strict-transport-security": "max-age=31536000; includeSubDomains",
+            "content-type": "text/xml;charset=UTF-8",
+            "content-length": "345",
+            "date": "Fri, 04 Sep 2026 20:59:38 GMT",
+            "server": "AmazonEC2"
+        },
+        "RetryAttempts": 0
+    }
+}
