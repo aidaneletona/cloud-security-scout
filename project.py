@@ -59,12 +59,23 @@ def main():
 
     # Retrieve the list of existing CloudTrail trails
     cloudtrail_response = cloudtrail.describe_trails()
-
     # Call function to check if CloudTrail is enabled and logging
     check_cloudtrail_enabled(report, cloudtrail_response)
 
-    return report 
-    
+    report.sort(key=get_priority)
+
+    return report
+
+# Function to determine the priority of a message based on its severity
+def get_priority(message):
+    if message.startswith("Severity: CRITICAL"):
+        return 0
+    elif message.startswith("Severity: HIGH"):
+        return 1
+    elif message.startswith("Severity: MEDIUM"):
+        return 2
+    elif message.startswith("Severity: LOW"):
+        return 3
 
 # Check if any bucket has a public bucket policy or public access  
 def check_bucket_policy_status(report, response):
@@ -283,16 +294,6 @@ def check_cloudtrail_enabled(report, response):
 
     except (KeyError, TypeError):
         raise TypeError("Invalid CloudTrail response.")
-
-'''
-
-def 
-
-def
-
-def
-'''
- 
 
 if __name__ == "__main__":
     main()
