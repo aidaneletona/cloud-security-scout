@@ -80,7 +80,9 @@ def get_priority(message):
     elif message.startswith("Severity: MEDIUM"):
         return 2
     elif message.startswith("Severity: LOW"):
-        return 3
+        return 3 
+    else:
+        return 4 
 
 # Check if any bucket has a public bucket policy or public access  
 def check_bucket_policy_status(report, response):
@@ -246,60 +248,88 @@ def check_unencrypted_volumes(report, response):
         raise TypeError("Invalid volumes response.")
 
 #Public EPS Snapshots
+
 def check_public_snapshots(report, response):
+
     try:
 
         for snapshot in response['Snapshots']:
 
-            snapshot_attribute = ec2.describe_snapshot_attribute(SnapshotId=snapshot['SnapshotId'], Attribute='createVolumePermission')
+            try:
 
-            if any(permission.get('Group') == 'all' for permission in snapshot_attribute['CreateVolumePermissions']):
+                snapshot_attribute = ec2.describe_snapshot_attribute(SnapshotId=snapshot['SnapshotId'], Attribute='createVolumePermission')
 
-                report.append(f"Severity: HIGH | Snapshot {snapshot['SnapshotId']} is public.")
+                if any(permission.get('Group') == 'all' for permission in snapshot_attribute['CreateVolumePermissions']):
+
+                    report.append(f"Severity: HIGH | Snapshot {snapshot['SnapshotId']} is public.")
+
+            except ClientError as e:
+
+                print(f"AWS error checking snapshot {snapshot['SnapshotId']}: {e}")
 
     except AttributeError:
+
         raise TypeError("Invalid report. Expected a list.")
 
     except (KeyError, TypeError):
+
         raise TypeError("Invalid snapshot response.")
 
 # Check for old IAM access keys
 def check_old_iam_keys(report, response):
+
     try:
 
         for user in response['Users']:
 
-            access_keys = iam.list_access_keys(UserName=user['UserName'])['AccessKeyMetadata']
+            try:
 
-            for key in access_keys:
+                access_keys = iam.list_access_keys(UserName=user['UserName'])['AccessKeyMetadata']
 
-                if (datetime.now(timezone.utc) - key['CreateDate']).days > 90:
+                for key in access_keys:
 
-                    report.append(f"Severity: HIGH | IAM user {user['UserName']} has an old access key {key['AccessKeyId']}.")
+                    if (datetime.now(timezone.utc) - key['CreateDate']).days > 90:
 
+                        report.append(f"Severity: HIGH | IAM user {user['UserName']} has an old access key {key['AccessKeyId']}.")
+
+            except ClientError as e:
+
+                print(f"AWS error checking IAM access keys for {user['UserName']}: {e}")
 
     except AttributeError:
+
         raise TypeError("Invalid report. Expected a list.")
 
     except (KeyError, TypeError):
+
         raise TypeError("Invalid users response.")
 
 # Check if CloudTrail is enabled and logging
+
 def check_cloudtrail_enabled(report, response):
+
     try:
 
         for trail in response['trailList']:
 
-            status = cloudtrail.get_trail_status(Name=trail['Name'])
+            try:
 
-            if not status['IsLogging']:
+                status = cloudtrail.get_trail_status(Name=trail['Name'])
 
-                report.append(f"Severity: HIGH | CloudTrail {trail['Name']} is not logging.")
+                if not status['IsLogging']:
+
+                    report.append(f"Severity: HIGH | CloudTrail {trail['Name']} is not logging.")
+
+            except ClientError as e:
+
+                print(f"AWS error checking CloudTrail {trail['Name']}: {e}")
 
     except AttributeError:
+
         raise TypeError("Invalid report. Expected a list.")
 
     except (KeyError, TypeError):
+
         raise TypeError("Invalid CloudTrail response.")
 
 # Check if any RDS database does not have encryption at rest enabled
