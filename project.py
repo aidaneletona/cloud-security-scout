@@ -11,11 +11,11 @@ ec2 = boto3.client('ec2')
 # Initialize a boto3 client for IAM
 iam = boto3.client('iam')
 
+rds = boto3.client("rds") 
+
 # Initialize a boto3 client for CloudTrail
 cloudtrail = boto3.client('cloudtrail')
 
-
-print(ec2.meta.region_name)
 
 
 
@@ -62,6 +62,11 @@ def main():
     # Call function to check if CloudTrail is enabled and logging
     check_cloudtrail_enabled(report, cloudtrail_response)
 
+    # Retrieve the list of existing RDS instances
+    rds_response = rds.describe_db_instances()
+    # Call function to check for RDS instances with public accessibility
+    check_rds_encryption(report, rds_response)
+
     report.sort(key=get_priority)
 
     return report
@@ -105,6 +110,7 @@ def check_bucket_policy_status(report, response):
 def check_bucket_acl(report, response):
 
     try:
+
         for i in response['Buckets']:
 
             try:
@@ -208,6 +214,7 @@ def check_security_group(report, response):
 # Check if any IAM user does not have MFA enabled
 def check_iam_mfa(report, response):
     try:
+
         for user in response['Users']:
 
             try:
@@ -216,7 +223,7 @@ def check_iam_mfa(report, response):
 
                 if len(mfa_devices) == 0:
 
-                    report.append(f"HIGH: IAM user {user['UserName']} does not have MFA enabled.")
+                    report.append(f"Severity: HIGH | IAM user {user['UserName']} does not have MFA enabled.")
             except ClientError as e:
                 print(f"AWS error checking IAM user {user['UserName']}: {e}")
 
@@ -230,7 +237,7 @@ def check_unencrypted_volumes(report, response):
     try:
         for volume in response['Volumes']:
             if not volume['Encrypted']:
-                report.append(f"HIGH: EBS volume {volume['VolumeId']} is unencrypted.")
+                report.append(f"Severity: HIGH | EBS volume {volume['VolumeId']} is unencrypted.")
 
     except AttributeError:
         raise TypeError("Invalid report. Expected a list.")
@@ -248,7 +255,7 @@ def check_public_snapshots(report, response):
 
             if any(permission.get('Group') == 'all' for permission in snapshot_attribute['CreateVolumePermissions']):
 
-                report.append(f"HIGH: Snapshot {snapshot['SnapshotId']} is public.")
+                report.append(f"Severity: HIGH | Snapshot {snapshot['SnapshotId']} is public.")
 
     except AttributeError:
         raise TypeError("Invalid report. Expected a list.")
@@ -268,7 +275,7 @@ def check_old_iam_keys(report, response):
 
                 if (datetime.now(timezone.utc) - key['CreateDate']).days > 90:
 
-                    report.append(f"HIGH: IAM user {user['UserName']} has an old access key {key['AccessKeyId']}.")
+                    report.append(f"Severity: HIGH | IAM user {user['UserName']} has an old access key {key['AccessKeyId']}.")
 
 
     except AttributeError:
@@ -287,13 +294,36 @@ def check_cloudtrail_enabled(report, response):
 
             if not status['IsLogging']:
 
-                report.append(f"HIGH: CloudTrail {trail['Name']} is not logging.")
+                report.append(f"Severity: HIGH | CloudTrail {trail['Name']} is not logging.")
 
     except AttributeError:
         raise TypeError("Invalid report. Expected a list.")
 
     except (KeyError, TypeError):
         raise TypeError("Invalid CloudTrail response.")
+
+# Check if any RDS database does not have encryption at rest enabled
+
+def check_rds_encryption(report, response):
+
+    try:
+
+        for db in response["DBInstances"]:
+
+                if db["StorageEncrypted"] == False:
+
+                    message = f"Severity: HIGH | RDS database {db['DBInstanceIdentifier']} does not have encryption at rest enabled. Please review the RDS encryption settings."
+
+                    report.append(message)
+
+    except AttributeError:
+
+        raise TypeError("Invalid report. Expected a list.")
+
+    except (KeyError, TypeError):
+
+        raise TypeError("Invalid RDS response.")
+
 
 if __name__ == "__main__":
     main()

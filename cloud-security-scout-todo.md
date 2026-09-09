@@ -50,11 +50,11 @@ At this point, you have a functioning **Cloud Security Scout**.
 
 ## Phase 6 --- Expand it
 
--   [ ] Check for IAM users without MFA
--   [ ] Check EBS volume encryption
--   [ ] Add other security checks you think are worthwhile
--   [ ] Handle AWS/API errors properly
--   [ ] Improve severity/prioritization logic
+-   [x] Check for IAM users without MFA
+-   [x] Check EBS volume encryption
+-   [x] Add other security checks you think are worthwhile
+-   [x] Handle AWS/API errors properly
+-   [x] Improve severity/prioritization logic
 
 ## Phase 7 --- Add RDS detection
 
@@ -65,8 +65,8 @@ At this point, you have a functioning **Cloud Security Scout**.
 
 ## Phase 8 --- CS50P requirements
 
--   [ ] Have `main()` in `project.py`
--   [ ] Have at least 3 additional functions
+-   [x] Have `main()` in `project.py`
+-   [x] Have at least 3 additional functions
 -   [ ] Create `test_project.py`
 -   [ ] Write pytest tests for at least 3 functions
 -   [ ] Finish `requirements.txt`
