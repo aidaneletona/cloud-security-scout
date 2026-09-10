@@ -58,10 +58,14 @@ At this point, you have a functioning **Cloud Security Scout**.
 
 ## Phase 7 --- Add RDS detection
 
-- [ ] Create temporary real RDS test databases
-- [ ] Retrieve RDS databases
-- [ ] Detect RDS databases without encryption at rest
-- [ ] Delete RDS test databases after testing
+- [x] Create temporary real RDS test databases
+- [x] Retrieve RDS databases
+- [x] Detect RDS databases without encryption at rest
+- [x] Confirm detection works
+- [x] Confirm finding gets written to DynamoDB
+- [x] Delete RDS test databases after testing 
+- 
+- 
 
 ## Phase 8 --- CS50P requirements
 

@@ -100,7 +100,10 @@ def check_bucket_policy_status(report, response):
                     report.append(message)
 
             except ClientError as e:
-                print(f"AWS error checking bucket {i['Name']}: {e}")
+            
+                if e.response["Error"]["Code"] != "NoSuchBucketPolicy":
+
+                    print(f"AWS error checking bucket {i['Name']}: {e}")
 
     except AttributeError:
         raise TypeError("Invalid report. Expected a list.")
@@ -352,6 +355,36 @@ def check_rds_encryption(report, response):
 
     except (KeyError, TypeError):
 
+        raise TypeError("Invalid RDS response.")
+
+    # Check if any RDS database does not have deletion protection enabled
+
+def check_rds_deletion_protection(report, response):
+    try:
+        for db in response["DBInstances"]:
+            if db["DeletionProtection"] == False:
+                message = f"Severity: MEDIUM | RDS database {db['DBInstanceIdentifier']} does not have deletion protection enabled. Please review the RDS deletion protection settings."
+                report.append(message)
+
+    except AttributeError:
+        raise TypeError("Invalid report. Expected a list.")
+
+    except (KeyError, TypeError):
+        raise TypeError("Invalid RDS response.")
+
+
+# Check if any RDS database is publicly accessible
+def check_public_rds(report, response):
+    try:
+        for db in response["DBInstances"]:
+            if db["PubliclyAccessible"] == True:
+                message = f"Severity: HIGH | RDS database {db['DBInstanceIdentifier']} is publicly accessible. Please review the RDS public access settings."
+                report.append(message)
+
+    except AttributeError:
+        raise TypeError("Invalid report. Expected a list.")
+
+    except (KeyError, TypeError):
         raise TypeError("Invalid RDS response.")
 
 
