@@ -64,8 +64,6 @@ At this point, you have a functioning **Cloud Security Scout**.
 - [x] Confirm detection works
 - [x] Confirm finding gets written to DynamoDB
 - [x] Delete RDS test databases after testing 
-- 
-- 
 
 ## Phase 8 --- CS50P requirements
 
